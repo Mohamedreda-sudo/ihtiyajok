@@ -1,5 +1,17 @@
 import { create } from 'zustand';
-import { createClient } from '@/utils/supabase/client';
+import { db, storage } from '@/utils/firebase/client';
+import { 
+    collection, 
+    getDocs, 
+    addDoc, 
+    updateDoc, 
+    deleteDoc, 
+    doc, 
+    query, 
+    orderBy,
+    setDoc
+} from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 export interface ProductSize {
     size: string;
@@ -29,6 +41,7 @@ interface ProductStore {
     deleteProduct: (id: string) => Promise<void>;
     toggleFeatured: (id: string) => Promise<void>;
     uploadImage: (file: File) => Promise<string>;
+    seedProducts: (products: Product[]) => Promise<void>;
 }
 
 export const useProductStore = create<ProductStore>()((set, get) => ({
@@ -40,31 +53,18 @@ export const useProductStore = create<ProductStore>()((set, get) => ({
         if (get().loaded) return;
         set({ loading: true });
         try {
-            const supabase = createClient();
-            const { data, error } = await supabase
-                .from('products')
-                .select('*')
-                .order('created_at', { ascending: true });
+            const productsRef = collection(db, 'products');
+            const q = query(productsRef, orderBy('slug', 'asc'));
+            const querySnapshot = await getDocs(q);
+            
+            let products: Product[] = querySnapshot.docs.map(doc => ({
+                ...doc.data(),
+                id: doc.id
+            } as Product));
 
-            if (error) throw error;
-
-            let products: Product[] = (data || []).map((row: any) => ({
-                id: row.id,
-                slug: row.slug,
-                title: row.title,
-                price: Number(row.price),
-                description: row.description || '',
-                fabric: row.fabric || '',
-                images: row.images || [],
-                sizes: row.sizes || [],
-                stock: row.stock || 0,
-                featured: row.featured || false,
-            }));
-
-            // Force migration: If we detect legacy products or the new shop is empty, use the new catalog
-            const hasNewCatalog = products.some(p => p.slug === 'abaya-salat-crepe');
-            if (products.length === 0 || !hasNewCatalog) {
-                products = [
+            // Initial seed if empty
+            if (products.length === 0) {
+                const seedData: Product[] = [
                     {
                         id: 'seed-1',
                         slug: 'abaya-salat-crepe',
@@ -165,6 +165,10 @@ export const useProductStore = create<ProductStore>()((set, get) => ({
                         featured: true
                     }
                 ];
+                
+                // Seed to Firestore in background
+                get().seedProducts(seedData);
+                products = seedData;
             }
 
             set({ products, loaded: true });
@@ -175,26 +179,24 @@ export const useProductStore = create<ProductStore>()((set, get) => ({
         }
     },
 
+    seedProducts: async (productsToSeed) => {
+        try {
+            for (const product of productsToSeed) {
+                const productRef = doc(db, 'products', product.id);
+                await setDoc(productRef, product);
+            }
+        } catch (err) {
+            console.error('Failed to seed products:', err);
+        }
+    },
+
     addProduct: async (product) => {
         try {
-            const supabase = createClient();
-            const { error } = await supabase.from('products').insert({
-                id: product.id,
-                slug: product.slug,
-                title: product.title,
-                price: product.price,
-                description: product.description,
-                fabric: product.fabric,
-                images: product.images,
-                sizes: product.sizes,
-                stock: product.stock,
-                featured: product.featured,
-            });
-
-            if (error) throw error;
+            const docRef = await addDoc(collection(db, 'products'), product);
+            const newProduct = { ...product, id: docRef.id };
 
             set((state) => ({
-                products: [...state.products, product],
+                products: [...state.products, newProduct],
             }));
         } catch (err) {
             console.error('Failed to add product:', err);
@@ -203,13 +205,8 @@ export const useProductStore = create<ProductStore>()((set, get) => ({
 
     updateProduct: async (id, updates) => {
         try {
-            const supabase = createClient();
-            const { error } = await supabase
-                .from('products')
-                .update(updates)
-                .eq('id', id);
-
-            if (error) throw error;
+            const productRef = doc(db, 'products', id);
+            await updateDoc(productRef, updates);
 
             set((state) => ({
                 products: state.products.map((p) =>
@@ -223,13 +220,8 @@ export const useProductStore = create<ProductStore>()((set, get) => ({
 
     deleteProduct: async (id) => {
         try {
-            const supabase = createClient();
-            const { error } = await supabase
-                .from('products')
-                .delete()
-                .eq('id', id);
-
-            if (error) throw error;
+            const productRef = doc(db, 'products', id);
+            await deleteDoc(productRef);
 
             set((state) => ({
                 products: state.products.filter((p) => p.id !== id),
@@ -245,13 +237,8 @@ export const useProductStore = create<ProductStore>()((set, get) => ({
         const newFeatured = !product.featured;
 
         try {
-            const supabase = createClient();
-            const { error } = await supabase
-                .from('products')
-                .update({ featured: newFeatured })
-                .eq('id', id);
-
-            if (error) throw error;
+            const productRef = doc(db, 'products', id);
+            await updateDoc(productRef, { featured: newFeatured });
 
             set((state) => ({
                 products: state.products.map((p) =>
@@ -264,20 +251,17 @@ export const useProductStore = create<ProductStore>()((set, get) => ({
     },
 
     uploadImage: async (file: File) => {
-        const supabase = createClient();
-        const ext = file.name.split('.').pop();
-        const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 7)}.${ext}`;
-
-        const { error } = await supabase.storage
-            .from('product-images')
-            .upload(fileName, file, { cacheControl: '3600', upsert: false });
-
-        if (error) throw error;
-
-        const { data: urlData } = supabase.storage
-            .from('product-images')
-            .getPublicUrl(fileName);
-
-        return urlData.publicUrl;
+        try {
+            const ext = file.name.split('.').pop();
+            const fileName = `products/${Date.now()}-${Math.random().toString(36).substring(2, 7)}.${ext}`;
+            const imageRef = ref(storage, fileName);
+            
+            await uploadBytes(imageRef, file);
+            const url = await getDownloadURL(imageRef);
+            return url;
+        } catch (err) {
+            console.error('Failed to upload image:', err);
+            throw err;
+        }
     },
 }));
