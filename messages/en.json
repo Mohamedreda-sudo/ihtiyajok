@@ -1,0 +1,84 @@
+{
+  "Header": {
+    "promotionalQuote": "Deserve Excellence",
+    "cart": "Bag",
+    "shop": "Collection",
+    "about": "Heritage",
+    "contact": "Contact"
+  },
+  "Footer": {
+    "description": "Refined modest wear for the modern woman who values quality and elegance.",
+    "explore": "Ihtiyajok: Deserve Excellence",
+    "collection": "Collection",
+    "about": "Our Story",
+    "support": "Support",
+    "contact": "Contact Us",
+    "rights": "All Rights Reserved."
+  },
+  "Hero": {
+    "title": "Deserve Excellence",
+    "discover": "Shop Collection"
+  },
+  "Cart": {
+    "title": "Cart",
+    "empty": "Your cart is empty.",
+    "size": "Size:",
+    "remove": "Remove",
+    "total": "Estimated Total",
+    "checkout": "Checkout"
+  },
+  "About": {
+    "title": "The Heritage",
+    "p1": "Ihtiyajok was established on a singular ambition: to architect essentials that balance necessity with an uncompromising aesthetic. Authenticity is our North Star.",
+    "p2": "Every creation is a dialogue between tradition and modernity, meticulously curated for the discerning individual. To choose Ihtiyajok is to embrace a standard of living defined by substance and grace.",
+    "quote": "\"Excellence is not an act, but a habit of the soul.\"",
+    "discover": "Witness Our Evolution"
+  },
+  "Contact": {
+    "title": "Contact Us",
+    "desc": "How can we help you? Feel free to reach out for orders or any inquiries.",
+    "directInquiry": "Direct Inquiry",
+    "name": "Name",
+    "email": "Email",
+    "message": "Message",
+    "send": "Send Message",
+    "waNew": "*NEW CONTACT MESSAGE*",
+    "waName": "*Name:*",
+    "waEmail": "*Email:*",
+    "waMessage": "*Message:*"
+  },
+  "Home": {
+    "FeaturedCategories": {
+      "title": "The Collection",
+      "addToCart": "Reserve Piece",
+      "viewAll": "Explore Complete Archive"
+    },
+    "FabricStory": {
+      "title": "Material Mastery",
+      "description": "A curated philosophy of textiles, where functional demand meets timeless grace. Every thread is a testament to your standard.",
+      "ourStory": "The Heritage"
+    },
+    "InstagramFeed": {
+      "title": "Ihtiyajok on Instagram",
+      "followUs": "Follow Us"
+    }
+  },
+  "Collection": {
+    "title": "The Collection",
+    "description": "Discover our curated selection of ultra-luxury modest wear. Each piece is crafted from the finest materials, designed to offer unparalleled elegance and comfort.",
+    "fabric": "Fabric:",
+    "sort": "Sort:"
+  },
+  "Product": {
+    "chooseSize": "Choose size",
+    "sizeGuide": "Size guide",
+    "addToCart": "Add to cart",
+    "selectSize": "Select a size",
+    "fabricCare": "Fabric & Care",
+    "fabricCareContent": "Dry clean only. Handle with utmost care to maintain drape and texture. Do not tumble dry.",
+    "shippingReturns": "Shipping & Returns",
+    "shippingReturnsContent": "Express shipping available. Returns accepted within 14 days if the product is in its original condition.",
+    "stylingTips": "Styling Tips",
+    "stylingTipsContent": "Pair it with minimalist gold jewelry and a structured leather bag for a sophisticated daytime look."
+  }
+}

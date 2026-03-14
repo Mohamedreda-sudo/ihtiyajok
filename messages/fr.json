@@ -1,0 +1,84 @@
+{
+    "Header": {
+        "promotionalQuote": "Méritez l'Exception",
+        "cart": "Panier",
+        "shop": "Collection",
+        "about": "Notre Histoire",
+        "contact": "Contact"
+    },
+    "Footer": {
+        "description": "Mode modeste raffinée pour la femme moderne qui valorise la qualité et l'élégance.",
+        "explore": "Ihtiyajok: Méritez l'Exception",
+        "collection": "Collection",
+        "about": "Notre Histoire",
+        "support": "Support",
+        "contact": "Contactez-nous",
+        "rights": "Tous Droits Réservés."
+    },
+    "Hero": {
+        "title": "Méritez l'Exception",
+        "discover": "Acheter la Collection"
+    },
+    "Cart": {
+        "title": "Panier",
+        "empty": "Votre panier est vide.",
+        "size": "Taille:",
+        "remove": "Retirer",
+        "total": "Total estimé",
+        "checkout": "Passer la commande"
+    },
+    "About": {
+        "title": "L'Héritage",
+        "p1": "Ihtiyajok a été établi sur une ambition singulière : architecturer des essentiels qui équilibrent la nécessité avec une esthétique sans compromis. L'authenticité est notre étoile polaire.",
+        "p2": "Chaque création est un dialogue entre tradition et modernité, méticuleusement organisée pour l'individu exigeant. Choisir Ihtiyajok, c'est embrasser un standard de vie défini par la substance et la grâce.",
+        "quote": "\"L'excellence n'est pas un acte, mais une habitude de l'âme.\"",
+        "discover": "Témoignez de Notre Évolution"
+    },
+    "Contact": {
+        "title": "Contactez-nous",
+        "desc": "Comment pouvons-nous vous aider ? N'hésitez pas à nous contacter pour vos commandes ou toute question.",
+        "directInquiry": "Demande Directe",
+        "name": "Nom",
+        "email": "E-mail",
+        "message": "Message",
+        "send": "Envoyer le message",
+        "waNew": "*NOUVEAU MESSAGE DE CONTACT*",
+        "waName": "*Nom:*",
+        "waEmail": "*Email:*",
+        "waMessage": "*Message:*"
+    },
+    "Home": {
+        "FeaturedCategories": {
+            "title": "La Collection",
+            "addToCart": "Réserver la Pièce",
+            "viewAll": "Explorer les Archives Complètes"
+        },
+        "FabricStory": {
+            "title": "Maîtrise des Matières",
+            "description": "Une philosophie de textiles organisée, où l'exigence fonctionnelle rencontre la grâce intemporelle. Chaque fil est un témoignage de votre standard.",
+            "ourStory": "L'Héritage"
+        },
+        "InstagramFeed": {
+            "title": "Ihtiyajok sur Instagram",
+            "followUs": "Nous Suivre"
+        }
+    },
+    "Collection": {
+        "title": "La Collection",
+        "description": "Découvrez notre sélection raffinée de mode modeste ultra-luxe. Chaque pièce est confectionnée à partir des meilleurs matériaux, conçue pour offrir une élégance et un confort inégalés.",
+        "fabric": "Tissu:",
+        "sort": "Trier:"
+    },
+    "Product": {
+        "chooseSize": "Choisir la taille",
+        "sizeGuide": "Guide des tailles",
+        "addToCart": "Ajouter au panier",
+        "selectSize": "Sélectionnez une taille",
+        "fabricCare": "Tissu & Entretien",
+        "fabricCareContent": "Nettoyage à sec uniquement. Manipuler avec le plus grand soin pour maintenir le tombé et la texture. Ne pas sécher en machine.",
+        "shippingReturns": "Livraison & Retours",
+        "shippingReturnsContent": "Livraison express disponible. Retours acceptés dans un délai de 14 jours si le produit est dans son état d'origine.",
+        "stylingTips": "Conseils de style",
+        "stylingTipsContent": "Associez-la avec des bijoux dorés minimalistes et un sac en cuir structuré pour un look sophistiqué en journée."
+    }
+}

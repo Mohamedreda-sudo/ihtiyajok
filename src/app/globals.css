@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-bg: #FDFBF7;
+  --color-brand-text: #4A3020;
+  --color-brand-accent: #C5A059;
+  --color-brand-secondary: #3D281B;
+  --color-brand-espresso: #4A3020;
+  --color-brand-mocha: #63432F;
+  --color-brand-deep: #2A1810;
+
+  --font-serif: var(--font-playfair);
+  --font-sans: var(--font-inter);
+}
+
+:root {
+  --background: #FDFBF7;
+  --foreground: #4A3020;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #F5F0EB;
+    --foreground: #022C23;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  @apply bg-brand-bg text-brand-text font-sans antialiased;
+  overflow-x: hidden;
+}
+
+/* Custom Scrollbar - Espresso & Silk */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FDFBF7; /* brand-bg */
+}
+
+::-webkit-scrollbar-thumb {
+  background: #4A3020; /* brand-espresso */
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #C5A059; /* brand-accent */
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-serif), serif;
+  font-weight: 400;
+}
