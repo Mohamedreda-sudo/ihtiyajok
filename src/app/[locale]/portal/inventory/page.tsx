@@ -107,8 +107,12 @@ export default function AdminInventory() {
         setForm((f) => ({ ...f, sizes: f.sizes.filter((_, i) => i !== index) }));
     };
 
+    const [isSaving, setIsSaving] = useState(false);
+    const [saveSuccess, setSaveSuccess] = useState(false);
+
     const handleSave = async () => {
         if (!form.title.trim() || !form.price.trim()) return;
+        setIsSaving(true);
 
         const sizes = form.sizes.filter((s) => s.size.trim() !== '');
         const productData: Omit<Product, 'id'> = {
@@ -123,15 +127,24 @@ export default function AdminInventory() {
             featured: false,
         };
 
-        if (editingId) {
-            await updateProduct(editingId, productData);
-        } else {
-            await addProduct({ ...productData, id: generateId() });
+        try {
+            if (editingId) {
+                await updateProduct(editingId, productData);
+            } else {
+                await addProduct({ ...productData, id: generateId() });
+            }
+            setSaveSuccess(true);
+            setTimeout(() => {
+                setShowModal(false);
+                setForm(EMPTY_FORM);
+                setEditingId(null);
+                setSaveSuccess(false);
+            }, 1000);
+        } catch (err) {
+            console.error('Failed to save product:', err);
+        } finally {
+            setIsSaving(false);
         }
-
-        setShowModal(false);
-        setForm(EMPTY_FORM);
-        setEditingId(null);
     };
 
     const handleDelete = async (id: string) => {
@@ -425,10 +438,10 @@ export default function AdminInventory() {
                             </button>
                             <button
                                 onClick={handleSave}
-                                disabled={!form.title.trim() || !form.price.trim()}
-                                className="px-6 py-3 bg-brand-text text-white text-xs uppercase tracking-widest font-sans hover:bg-brand-text/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                                disabled={!form.title.trim() || !form.price.trim() || isSaving || isUploading}
+                                className="px-6 py-3 bg-brand-text text-white text-xs uppercase tracking-widest font-sans hover:bg-brand-text/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
                             >
-                                {editingId ? 'Save Changes' : 'Add Product'}
+                                {isSaving ? 'Saving...' : saveSuccess ? 'Saved!' : editingId ? 'Save Changes' : 'Add Product'}
                             </button>
                         </div>
                     </div>

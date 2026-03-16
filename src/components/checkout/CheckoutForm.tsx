@@ -2,20 +2,20 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCartStore } from '@/store/useCartStore';
-
-const SHIPPING_MOCK = {
-    tanger: 30,
-    morocco: 50
-};
+import { useSettingsStore } from '@/store/useSettingsStore';
+import { useOrderStore } from '@/store/useOrderStore';
 
 export default function CheckoutForm() {
     const [step, setStep] = useState(1);
     const [isMounted, setIsMounted] = useState(false);
     const { items, getTotalPrice, clearCart } = useCartStore();
+    const { settings, fetchSettings } = useSettingsStore();
+    const { addOrder } = useOrderStore();
 
     useEffect(() => {
         setIsMounted(true);
-    }, []);
+        fetchSettings();
+    }, [fetchSettings]);
 
     const [formData, setFormData] = useState({
         firstName: '',
@@ -30,7 +30,7 @@ export default function CheckoutForm() {
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     // Calculate Shipping
-    const shippingCost = formData.city.toLowerCase() === 'tanger' ? SHIPPING_MOCK.tanger : SHIPPING_MOCK.morocco;
+    const shippingCost = formData.city.toLowerCase() === 'tanger' ? settings.shippingTanger : settings.shippingNational;
     const subtotal = getTotalPrice();
     const total = subtotal + shippingCost;
 
@@ -46,18 +46,33 @@ export default function CheckoutForm() {
     const handleSubmit = async () => {
         setIsSubmitting(true);
 
-        // In actual implementation, we'd POST to our Supabase endpoint here
-        await new Promise(resolve => setTimeout(resolve, 1500));
+        try {
+            // Save to Firestore first
+            const orderId = await addOrder({
+                customer: {
+                    name: `${formData.firstName} ${formData.lastName}`,
+                    phone: formData.phone,
+                    city: formData.city,
+                    address: formData.address
+                },
+                items: items as any,
+                total: subtotal,
+                shipping: shippingCost
+            });
 
-        // Redirect to WhatsApp
-        const orderItems = items.map(i => `${i.quantity}x ${i.title} (Taille: ${i.size})`).join('%0a');
-        const message = `*NOUVELLE DEMANDE DE COMMANDE*%0a%0a*Coordonnées:*%0aNom: ${formData.firstName} ${formData.lastName}%0aTéléphone: ${formData.phone}%0aEmail: ${formData.email}%0a%0a*Adresse de livraison:*%0aVille: ${formData.city}%0aAdresse: ${formData.address}%0a%0a*Articles:*%0a${orderItems}%0a%0a*Résumé:*%0aSous-total: ${subtotal} MAD%0aLivraison: ${shippingCost} MAD%0a*Total:* ${total} MAD`;
+            // Redirect to WhatsApp
+            const orderItems = items.map(i => `${i.quantity}x ${i.title} (Taille: ${i.size})`).join('%0a');
+            const message = `*COMMANDE #${orderId.slice(-6).toUpperCase()}*%0a%0a*Coordonnées:*%0aNom: ${formData.firstName} ${formData.lastName}%0aTéléphone: ${formData.phone}%0aEmail: ${formData.email}%0a%0a*Adresse de livraison:*%0aVille: ${formData.city}%0aAdresse: ${formData.address}%0a%0a*Articles:*%0a${orderItems}%0a%0a*Résumé:*%0aSous-total: ${subtotal} MAD%0aLivraison: ${shippingCost} MAD%0a*Total:* ${total} MAD`;
 
-        const waNumber = '212771099404';
-        const waUrl = `https://wa.me/${waNumber}?text=${message}`;
+            const waNumber = settings.whatsappNumber;
+            const waUrl = `https://wa.me/${waNumber}?text=${message}`;
 
-        clearCart();
-        window.location.href = waUrl;
+            clearCart();
+            window.location.href = waUrl;
+        } catch (err) {
+            console.error('Failed to submit order:', err);
+            setIsSubmitting(false);
+        }
     };
 
     if (!isMounted) return null;

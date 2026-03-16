@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { db, storage } from '@/utils/firebase/client';
+import { db } from '@/utils/firebase/client';
 import { 
     collection, 
     getDocs, 
@@ -11,7 +11,6 @@ import {
     orderBy,
     setDoc
 } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 export interface ProductSize {
     size: string;
@@ -43,6 +42,47 @@ interface ProductStore {
     uploadImage: (file: File) => Promise<string>;
     seedProducts: (products: Product[]) => Promise<void>;
 }
+
+// Utility to compress and convert image to Base64
+const compressImage = async (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (event) => {
+            const img = new Image();
+            img.src = event.target?.result as string;
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                const MAX_WIDTH = 800;
+                const MAX_HEIGHT = 800;
+                let width = img.width;
+                let height = img.height;
+
+                if (width > height) {
+                    if (width > MAX_WIDTH) {
+                        height *= MAX_WIDTH / width;
+                        width = MAX_WIDTH;
+                    }
+                } else {
+                    if (height > MAX_HEIGHT) {
+                        width *= MAX_HEIGHT / height;
+                        height = MAX_HEIGHT;
+                    }
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx?.drawImage(img, 0, 0, width, height);
+                // Compress to 0.7 quality to keep document size small
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+                resolve(dataUrl);
+            };
+            img.onerror = (err) => reject(err);
+        };
+        reader.onerror = (err) => reject(err);
+    });
+};
 
 export const useProductStore = create<ProductStore>()((set, get) => ({
     products: [],
@@ -252,15 +292,9 @@ export const useProductStore = create<ProductStore>()((set, get) => ({
 
     uploadImage: async (file: File) => {
         try {
-            const ext = file.name.split('.').pop();
-            const fileName = `products/${Date.now()}-${Math.random().toString(36).substring(2, 7)}.${ext}`;
-            const imageRef = ref(storage, fileName);
-            
-            await uploadBytes(imageRef, file);
-            const url = await getDownloadURL(imageRef);
-            return url;
+            return await compressImage(file);
         } catch (err) {
-            console.error('Failed to upload image:', err);
+            console.error('Failed to process image:', err);
             throw err;
         }
     },

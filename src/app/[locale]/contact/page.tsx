@@ -1,14 +1,20 @@
 "use client";
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useSettingsStore } from '@/store/useSettingsStore';
 
 export default function ContactPage() {
     const t = useTranslations('Contact');
+    const { settings, fetchSettings } = useSettingsStore();
     const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+
+    useEffect(() => {
+        fetchSettings();
+    }, [fetchSettings]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        const waNumber = '212771099404';
+        const waNumber = settings.whatsappNumber;
         const text = `${t('waNew')}%0a%0a${t('waName')} ${formData.name}%0a${t('waEmail')} ${formData.email}%0a${t('waMessage')}%0a${formData.message}`;
         window.open(`https://wa.me/${waNumber}?text=${text}`, '_blank');
         setFormData({ name: '', email: '', message: '' });
