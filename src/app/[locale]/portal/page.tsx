@@ -12,7 +12,7 @@ export default function AdminLogin() {
     const handleLogin = (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
-        if (email === 'NadiaSalhi' && password === 'NaliaStyle') {
+        if (email === 'Ihtiyajok' && password === 'RochdiChefrad') {
             router.push('/portal/dashboard');
         } else {
             setError('Identifiants incorrects');
