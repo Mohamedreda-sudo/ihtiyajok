@@ -37,7 +37,13 @@ export default function ContactPage() {
                     </p>
                     <div className="pt-8 border-t border-brand-accent/10">
                          <p className="text-[10px] uppercase tracking-[0.4em] text-brand-accent font-bold mb-4">Concierge Hours</p>
-                         <p className="text-xs text-brand-bg/40 font-sans tracking-[0.1em]">Mon - Sat: 09:00 - 20:00 (GMT+1)</p>
+                         <p className="text-xs text-brand-bg/40 font-sans tracking-[0.1em] mb-8">Mon - Sat: 09:00 - 20:00 (GMT+1)</p>
+                         
+                         <p className="text-[10px] uppercase tracking-[0.4em] text-brand-accent font-bold mb-4">WhatsApp Catalog</p>
+                         <p className="text-xs text-brand-bg/40 font-sans tracking-[0.1em] mb-6">Follow this link to view our catalog on WhatsApp:</p>
+                         <a href="https://wa.me/c/212708600262" target="_blank" rel="noopener noreferrer" className="inline-block px-8 py-4 border border-brand-accent/30 text-[10px] uppercase tracking-[0.4em] text-brand-bg font-bold hover:bg-brand-accent hover:text-brand-deep transition-all duration-500">
+                             Open Catalog
+                         </a>
                     </div>
                 </div>
 

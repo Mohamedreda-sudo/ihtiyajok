@@ -34,6 +34,7 @@ export default function Footer() {
                     <h3 className="text-[9px] tracking-[0.6em] uppercase font-bold mb-10 text-brand-accent/60">{t('support')}</h3>
                     <ul className="space-y-6">
                         <li><Link href="/contact" className="text-[10px] uppercase tracking-[0.4em] font-sans text-brand-bg/70 hover:text-brand-accent transition-all duration-500">{t('contact')}</Link></li>
+                        <li><a href="https://wa.me/c/212708600262" target="_blank" rel="noopener noreferrer" className="text-[10px] uppercase tracking-[0.4em] font-sans text-brand-bg/70 hover:text-brand-accent transition-all duration-500">WhatsApp Catalog</a></li>
                     </ul>
                 </div>
             </div>
